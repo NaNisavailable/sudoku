@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>小霸王游戏机 · 街机大厅</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="街机大厅">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#14161f;--muted:#5b6070;--line:#e7e9f2}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff;min-height:100dvh}
+.wrap{max-width:880px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{text-decoration:none;color:var(--ink);font-weight:700;font-size:13px;padding:8px 13px;border:1px solid var(--line);border-radius:99px;background:#fff}
+.back:hover{background:#f3f4fa}
+h1{font-size:21px;margin:0}
+h1 .fc{color:#e91e63}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 6px #e91e63}
+.games{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.games{grid-template-columns:repeat(4,1fr)}}
+.game{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px;text-align:left;transition:transform .12s,box-shadow .12s}
+.game:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,22,31,.12)}
+.game .icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;margin-bottom:8px}
+.game b{display:block;font-size:14px}
+.game span{color:var(--muted);font-size:11px}
+#player{display:none}
+.screenWrap{background:#14161f;border-radius:20px;padding:10px;box-shadow:0 14px 34px rgba(20,22,31,.25)}
+canvas#screen{width:100%;aspect-ratio:256/240;display:block;border-radius:12px;background:#000;image-rendering:pixelated}
+.now{display:flex;align-items:center;gap:8px;margin:12px 2px;flex-wrap:wrap}
+.now b{font-size:16px;margin-right:auto}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}
+.chip:hover{background:#f3f4fa}
+.pad{display:flex;justify-content:space-between;align-items:center;margin-top:8px;user-select:none;-webkit-user-select:none;touch-action:none}
+.dpad{position:relative;width:148px;height:148px;flex:none}
+.dpad button{position:absolute;width:50px;height:50px;border:none;background:#23263a;color:#fff;font-size:17px;border-radius:14px}
+.dpad button:active,.ab button:active{background:#e91e63}
+.dpad .up{left:49px;top:0}.dpad .down{left:49px;bottom:0}.dpad .left{left:0;top:49px}.dpad .right{right:0;top:49px}
+.mid{display:flex;flex-direction:column;gap:10px;align-items:center}
+.mid button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.mid button:active{background:#ffe3ee}
+.ab{display:flex;gap:14px;align-items:flex-end;flex:none}
+.ab button{width:64px;height:64px;border-radius:50%;border:none;color:#fff;font-size:19px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.ab .b{background:#ff8a00;margin-bottom:26px}
+.ab .a{background:#e91e63}
+.hint{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.7}
+#msg{color:#d81b60;font-size:13px;min-height:18px;margin:6px 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../">← 游戏大厅</a><h1><span class="fc">FC</span> 小霸王游戏机</h1></div>
+
+  <section id="picker">
+    <div class="games" id="games"></div>
+    <p class="hint">键盘：WASD 方向，J = B，K = A，空格 SELECT，回车 START。首次打开大厅时游戏已随离线包缓存，断网也能玩。</p>
+  </section>
+
+  <section id="player">
+    <div class="screenWrap"><canvas id="screen" width="256" height="240"></canvas></div>
+    <div id="msg"></div>
+    <div class="now">
+      <b id="nowName"></b>
+      <button class="chip" id="btnSave">即时存档</button>
+      <button class="chip" id="btnLoad">读档</button>
+      <button class="chip" id="btnReset">重置</button>
+      <button class="chip" id="btnMute">静音</button>
+      <button class="chip" id="btnBack">换游戏</button>
+    </div>
+    <div class="pad">
+      <div class="dpad">
+        <button class="up" data-btn="UP" aria-label="上">▲</button>
+        <button class="left" data-btn="LEFT" aria-label="左">◀</button>
+        <button class="right" data-btn="RIGHT" aria-label="右">▶</button>
+        <button class="down" data-btn="DOWN" aria-label="下">▼</button>
+      </div>
+      <div class="mid">
+        <button data-btn="SELECT">SELECT</button>
+        <button data-btn="START">START</button>
+      </div>
+      <div class="ab">
+        <button class="b" data-btn="B" aria-label="B 键">B</button>
+        <button class="a" data-btn="A" aria-label="A 键">A</button>
+      </div>
+    </div>
+    <p class="hint">存档保存在本机，每款游戏一个即时存档槽。</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsnes@1.2.1/dist/jsnes.min.js"></script>
+<script>
+(function(){
+"use strict";
+var ROM_BASE='https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/';
+var GAMES=[
+ ['魂斗罗','Contra1(U)30S.nes','#e53935','魂'],
+ ['超级马里奥','(W) Super Mario Bros. [!].nes','#fb8c00','马'],
+ ['坦克大战','(J) Battle City.nes','#43a047','坦'],
+ ['双截龙2','Double Dragon2.nes','#8e24aa','龙'],
+ ['冒险岛','(J) Takahashi Meijin no Bouken Shima [!].nes','#00acc1','冒'],
+ ['炸弹人','(J) Bomberman [!].nes','#3949ab','炸'],
+ ['赤影战士','Kage.nes','#6d4c41','赤'],
+ ['沙罗曼蛇','Life Force [!].nes','#d81b60','沙'],
+ ['功夫','(J) (V1.2) Yie Ar Kung-Fu [!].nes','#f4511e','功'],
+ ['马戏团','(J) Circus Charlie [!].nes','#c0ca33','戏'],
+ ['敲冰块','(J) Ice Climber.nes','#039be5','冰'],
+ ['淘金者','TaoJinZhe.nes','#ffb300','金'],
+ ['1943','1943.nes','#546e7a','43'],
+ ['俄罗斯方块','Tetris (U) [!].nes','#5e35b1','方'],
+ ['泡泡龙','Bubble Bobble (U).nes','#26a69a','泡'],
+ ['中国象棋','Zhong Guo Xiang Qi.nes','#c62828','棋']
+];
+var picker=document.getElementById('picker'),player=document.getElementById('player'),
+    gamesEl=document.getElementById('games'),msg=document.getElementById('msg'),
+    nowName=document.getElementById('nowName');
+GAMES.forEach(function(g,i){
+  var b=document.createElement('button');b.className='game';
+  b.innerHTML='<span class="icon" style="background:'+g[2]+'">'+g[3]+'</span><b>'+g[0]+'</b><span>FC 红白机</span>';
+  b.onclick=function(){start(i);};
+  gamesEl.appendChild(b);
+});
+
+// ---- 画面 ----
+var canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
+var imageData=ctx.getImageData(0,0,256,240);
+var buf=new ArrayBuffer(imageData.data.length);
+var buf8=new Uint8ClampedArray(buf),buf32=new Uint32Array(buf);
+function onFrame(frame){
+  for(var i=0;i<256*240;i++)buf32[i]=0xff000000|frame[i];
+  imageData.data.set(buf8);ctx.putImageData(imageData,0,0);
+}
+// ---- 声音 ----
+var audioCtx=null,audioNode=null,samplesL=[],samplesR=[],muted=false;
+function initAudio(){
+  if(audioCtx)return;
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audioCtx=new AC();
+  audioNode=audioCtx.createScriptProcessor(4096,0,2);
+  audioNode.onaudioprocess=function(e){
+    var l=e.outputBuffer.getChannelData(0),r=e.outputBuffer.getChannelData(1);
+    for(var i=0;i<l.length;i++){
+      l[i]=samplesL.length?samplesL.shift():0;
+      r[i]=samplesR.length?samplesR.shift():0;
+    }
+  };
+  audioNode.connect(audioCtx.destination);
+}
+function onAudio(l,r){
+  if(muted)return;
+  if(samplesL.length>8192){samplesL.length=0;samplesR.length=0;}
+  samplesL.push(l);samplesR.push(r);
+}
+
+var nes=null,rafId=null,current=-1,romString=null;
+function loop(){
+  nes.frame();
+  rafId=requestAnimationFrame(loop);
+}
+function stopLoop(){if(rafId)cancelAnimationFrame(rafId);rafId=null;}
+
+function start(i){
+  current=i;msg.textContent='正在载入 '+GAMES[i][0]+'…';
+  picker.style.display='none';player.style.display='block';
+  nowName.textContent=GAMES[i][0];
+  initAudio();if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+  fetch(ROM_BASE+encodeURIComponent(GAMES[i][1])).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.arrayBuffer();
+  }).then(function(ab){
+    var bytes=new Uint8Array(ab),s='';
+    for(var j=0;j<bytes.length;j+=8192)
+      s+=String.fromCharCode.apply(null,bytes.subarray(j,j+8192));
+    romString=s;
+    stopLoop();
+    nes=new jsnes.NES({onFrame:onFrame,onAudioSample:onAudio});
+    nes.loadROM(s);
+    msg.textContent='';
+    loop();
+    window.scrollTo(0,0);
+  }).catch(function(e){
+    msg.textContent='载入失败（'+e.message+'）。离线包还没准备好时需要联网首次载入。';
+  });
+}
+
+var BTN={A:0,B:1,SELECT:2,START:3,UP:4,DOWN:5,LEFT:6,RIGHT:7};
+function press(name,down){
+  if(!nes)return;
+  if(down)nes.buttonDown(1,BTN[name]);else nes.buttonUp(1,BTN[name]);
+}
+document.querySelectorAll('[data-btn]').forEach(function(el){
+  var name=el.getAttribute('data-btn');
+  function dn(e){e.preventDefault();el.setPointerCapture&&e.pointerId!==undefined&&el.setPointerCapture(e.pointerId);press(name,true);}
+  function up(e){e.preventDefault();press(name,false);}
+  el.addEventListener('pointerdown',dn);
+  el.addEventListener('pointerup',up);
+  el.addEventListener('pointercancel',up);
+  el.addEventListener('contextmenu',function(e){e.preventDefault();});
+});
+var KEYS={KeyW:'UP',KeyS:'DOWN',KeyA:'LEFT',KeyD:'RIGHT',KeyJ:'B',KeyK:'A',Space:'SELECT',Enter:'START',
+  ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT'};
+document.addEventListener('keydown',function(e){
+  var n=KEYS[e.code];if(!n||player.style.display==='none')return;
+  e.preventDefault();if(!e.repeat)press(n,true);
+});
+document.addEventListener('keyup',function(e){
+  var n=KEYS[e.code];if(!n)return;e.preventDefault();press(n,false);
+});
+
+document.getElementById('btnBack').onclick=function(){
+  stopLoop();player.style.display='none';picker.style.display='block';
+};
+document.getElementById('btnReset').onclick=function(){
+  if(nes&&romString){nes.loadROM(romString);msg.textContent='已重置';}
+};
+document.getElementById('btnMute').onclick=function(){
+  muted=!muted;this.textContent=muted?'取消静音':'静音';
+  samplesL.length=0;samplesR.length=0;
+};
+document.getElementById('btnSave').onclick=function(){
+  if(!nes||current<0)return;
+  try{
+    var state=nes.toJSON();delete state.romData;
+    localStorage.setItem('fc-save-'+GAMES[current][1],JSON.stringify(state));
+    msg.textContent='已存档 ✓';
+  }catch(e){msg.textContent='存档失败：'+e.message;}
+};
+document.getElementById('btnLoad').onclick=function(){
+  if(!nes||current<0)return;
+  var raw=localStorage.getItem('fc-save-'+GAMES[current][1]);
+  if(!raw){msg.textContent='这款游戏还没有存档';return;}
+  try{
+    var state=JSON.parse(raw);state.romData=romString;
+    nes.fromJSON(state);msg.textContent='已读档 ✓';
+  }catch(e){msg.textContent='读档失败：'+e.message;}
+};
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)stopLoop();
+  else if(nes&&player.style.display!=='none'&&!rafId)loop();
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>

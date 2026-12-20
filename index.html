@@ -1,27 +1,94 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
-    />
-    <meta name="color-scheme" content="light" />
-    <title>静域 · 九宫</title>
-    <meta name="description" content="静域 · 九宫 — 复古掌机数独，离线可玩" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#cfcaba" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-    <!-- iOS standalone -->
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="静域·九宫" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
-    <link rel="stylesheet" href="./assets/index.css" />
-    <script src="./assets/index.js" type="module"></script>
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>街机大厅 · 游戏大厅</title>
+<meta name="description" content="数独、小霸王 FC、魔塔，一个大厅离线玩">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="街机大厅">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#14161f;--muted:#5b6070;--line:#e7e9f2}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff;min-height:100dvh}
+.wrap{max-width:880px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff3d5a,#ff8a00 55%,#ffc400);display:grid;place-items:center;color:#fff;font-size:24px;font-weight:900;box-shadow:0 6px 16px rgba(255,90,0,.35)}
+h1{font-size:26px;margin:0;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.status{margin:14px 0 18px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;font-size:13px;display:flex;align-items:center;gap:10px;background:#fbfbfe}
+.dot{width:9px;height:9px;border-radius:50%;background:#ffb300;flex:none}
+.dot.ok{background:#00c853}
+.bar{flex:1;height:6px;border-radius:99px;background:#eceef6;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2979ff,#00c853);border-radius:99px;transition:width .3s}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff;transition:transform .15s,box-shadow .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,22,31,.13);border-color:transparent}
+.card:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 6px #2979ff}
+.cover{height:132px;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden}
+.cover .big{font-size:52px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.18);letter-spacing:.04em}
+.cover .tag{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);color:#14161f;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
+.c-sudoku{background:linear-gradient(135deg,#00bfa5,#2979ff)}
+.c-fc{background:linear-gradient(135deg,#ff3d5a,#d500f9)}
+.c-mota{background:linear-gradient(135deg,#651fff,#311b92)}
+.body{padding:14px 16px 16px}
+.body h2{margin:0 0 4px;font-size:18px}
+.body p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.play{margin-top:12px;display:inline-block;font-weight:800;font-size:13px;padding:8px 14px;border-radius:99px;color:#fff}
+.p1{background:#00a98f}.p2{background:#e91e63}.p3{background:#5e35b1}
+footer{margin-top:18px;color:var(--muted);font-size:12px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">街</div>
+    <div><h1>街机大厅</h1><p class="sub">数独 · 小霸王 FC · 魔塔，装好之后离线玩</p></div>
+  </header>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusText">正在准备离线包…</span><div class="bar"><i id="barFill"></i></div></div>
+  <main class="grid">
+    <a class="card" href="./sudoku/">
+      <div class="cover c-sudoku"><span class="tag">益智</span><span class="big">九宫</span></div>
+      <div class="body"><h2>静域 · 九宫</h2><p>复古掌机数独，专家 / 大师 / 骨灰三档纯逻辑唯一解，双层候选与染色连线。</p><span class="play p1">开始游戏 →</span></div>
+    </a>
+    <a class="card" href="./fc/">
+      <div class="cover c-fc"><span class="tag">红白机</span><span class="big">FC</span></div>
+      <div class="body"><h2>小霸王游戏机</h2><p>魂斗罗、超级马里奥、坦克大战等 16 款经典，触摸手柄 + 即时存档。</p><span class="play p2">选游戏 →</span></div>
+    </a>
+    <a class="card" href="./mota/">
+      <div class="cover c-mota"><span class="tag">RPG</span><span class="big">魔塔</span></div>
+      <div class="body"><h2>HTML5 魔塔</h2><p>经典魔塔样板塔，钥匙、宝石与楼层抉择，存档保存在本机。</p><span class="play p3">进塔 →</span></div>
+    </a>
+  </main>
+  <footer>首次打开请联网等离线包准备完成，再「添加到主屏幕」。之后断网也能进大厅玩全部三款。存档都在本机浏览器里，清浏览器数据会清存档。</footer>
+</div>
+<script>
+(function(){
+  var dot=document.getElementById('dot'),txt=document.getElementById('statusText'),fill=document.getElementById('barFill');
+  function ready(){dot.className='dot ok';fill.style.width='100%';txt.textContent='离线包已就绪，断网也能玩';}
+  if(!('serviceWorker' in navigator)){txt.textContent='当前浏览器不支持离线缓存';return;}
+  navigator.serviceWorker.addEventListener('message',function(e){
+    var d=e.data||{};
+    if(d.type==='precache-progress'){var pct=d.total?Math.round(d.done/d.total*100):0;fill.style.width=pct+'%';txt.textContent='正在准备离线包 '+d.done+'/'+d.total;}
+    if(d.type==='precache-done'){ready();}
+  });
+  navigator.serviceWorker.register('./sw.js').then(function(reg){
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+    if(reg.active&&!reg.installing&&!reg.waiting){
+      // 已有 SW 控制：查缓存是否齐全由 SW 回报
+      var sw=reg.active;
+      if(navigator.serviceWorker.controller)sw.postMessage({type:'precache-status'});
+      else ready();
+    }
+  }).catch(function(){txt.textContent='离线包注册失败，联网仍可玩';});
+})();
+</script>
+</body>
 </html>
