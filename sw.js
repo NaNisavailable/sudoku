@@ -1,7 +1,5 @@
-// 街机大厅 service worker — 大厅/数独/FC 统一预缓存，cache-first，离线可玩。
-// FC 的 jsnes 与 ROM 在首次联网时跨域预缓存进 Cache Storage，
-// 之后由本 SW 对同源页面发出的请求 cache-first 响应，断网也能玩。
-const CACHE = "game-hall-v4";
+// 数独 service worker — 预缓存，cache-first，离线可玩。
+const CACHE = "game-hall-v5";
 const LOCAL = [
   "./",
   "./index.html",
@@ -14,27 +12,8 @@ const LOCAL = [
   "./sudoku/index.html",
   "./sudoku/assets/index.js",
   "./sudoku/assets/index.css",
-  "./fc/",
-  "./fc/index.html",
 ];
 const CROSS = [
-  "https://cdn.jsdelivr.net/npm/jsnes@1.2.1/dist/jsnes.min.js",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/Contra1%28U%2930S.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/%28W%29%20Super%20Mario%20Bros.%20%5B%21%5D.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/%28J%29%20Battle%20City.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/Double%20Dragon2.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/%28J%29%20Takahashi%20Meijin%20no%20Bouken%20Shima%20%5B%21%5D.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/%28J%29%20Bomberman%20%5B%21%5D.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/Kage.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/Life%20Force%20%5B%21%5D.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/%28J%29%20%28V1.2%29%20Yie%20Ar%20Kung-Fu%20%5B%21%5D.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/%28J%29%20Circus%20Charlie%20%5B%21%5D.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/%28J%29%20Ice%20Climber.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/TaoJinZhe.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/1943.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/Tetris%20%28U%29%20%5B%21%5D.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/Bubble%20Bobble%20%28U%29.nes",
-  "https://raw.githubusercontent.com/BartLambert15/fcgame/master/roms/Zhong%20Guo%20Xiang%20Qi.nes",
 ];
 
 async function broadcast(msg) {
