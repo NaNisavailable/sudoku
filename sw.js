@@ -1,5 +1,5 @@
 // 数独 service worker — 预缓存，cache-first，离线可玩。
-const CACHE = "game-hall-v6";
+const CACHE = "game-hall-v7";
 const LOCAL = [
   "./",
   "./index.html",
