@@ -1,7 +1,7 @@
 // 街机大厅 service worker — 大厅/数独/FC/魔塔统一预缓存，cache-first，离线可玩。
 // FC 的 jsnes 与 ROM、魔塔的脚本与素材在首次联网时跨域预缓存进 Cache Storage，
 // 之后由本 SW 对同源页面发出的请求 cache-first 响应，断网也能玩。
-const CACHE = "game-hall-v2";
+const CACHE = "game-hall-v3";
 const LOCAL = [
   "./",
   "./index.html",
